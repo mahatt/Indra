@@ -1,4 +1,5 @@
-./build
-./venv
+build/
+venv/
 *.pyc
 __pycache__/
+old
