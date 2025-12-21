@@ -12,8 +12,6 @@ template<typename T>
 class NeuralNetwork {
 private:
     std::vector<std::unique_ptr<Layer<T>>> layers;
-    std::vector<std::unique_ptr<ActivationFunction<T>>> activations;
-    std::vector<std::unique_ptr<WeightInitializer<T>>> initializers;
     T learningRate;
 
 public:

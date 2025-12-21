@@ -20,19 +20,12 @@ template<typename T>
 void NeuralNetwork<T>::addLayer(int inputSize, int outputSize, 
                                  std::unique_ptr<ActivationFunction<T>> activation, 
                                  std::unique_ptr<WeightInitializer<T>> initializer) {
-    // Create layer with moved pointers (transfer ownership)
-    auto activation_ptr = activation.get();
-    auto initializer_ptr = initializer.get();
-    
-    activations.push_back(std::move(activation));
-    initializers.push_back(std::move(initializer));
-    
-    // Create new layer with raw pointers (safe since ownership is held above)
+    // Create new layer and transfer ownership of pointers
     layers.push_back(std::make_unique<Layer<T>>(
         inputSize, 
         outputSize, 
-        std::unique_ptr<ActivationFunction<T>>(activation_ptr), 
-        std::unique_ptr<WeightInitializer<T>>(initializer_ptr)
+        std::move(activation), 
+        std::move(initializer)
     ));
 }
 
@@ -40,18 +33,12 @@ void NeuralNetwork<T>::addLayer(int inputSize, int outputSize,
 template<typename T>
 void NeuralNetwork<T>::addLayer(int inputSize, int outputSize, 
                                  std::unique_ptr<ActivationFunction<T>> activation) {
-    auto heInit = std::make_unique<HeInitializer<T>>();
-    auto activation_ptr = activation.get();
-    auto initializer_ptr = heInit.get();
-    
-    activations.push_back(std::move(activation));
-    initializers.push_back(std::move(heInit));
-    
+    // Create layer with He initializer as default
     layers.push_back(std::make_unique<Layer<T>>(
         inputSize, 
         outputSize, 
-        std::unique_ptr<ActivationFunction<T>>(activation_ptr), 
-        std::unique_ptr<WeightInitializer<T>>(initializer_ptr)
+        std::move(activation), 
+        std::make_unique<HeInitializer<T>>()
     ));
 }
 

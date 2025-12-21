@@ -1,29 +1,6 @@
-# DIY Neural Network in C++
+# Neural Network in C++
 
-A simple, educational neural network implementation in C++ with training and inference examples.
-
-## Features
-
-- **Modular Architecture**: Layer-based neural network design
-- **Multiple Activation Functions**: ReLU and Sigmoid implementations
-- **Loss Functions**: Mean Squared Error (MSE) loss
-- **Backpropagation**: Full backpropagation training algorithm
-- **Two Examples**: XOR training and house price prediction inference
-
-## Project Structure
-
-```
-DIY_NeuralNetwork/
-├── include/
-│   └── NeuralNetwork.hpp    # Header file with all class definitions
-├── src/
-│   └── NeuralNetwork.cpp    # Implementation of neural network
-├── examples/
-│   ├── train_xor.cpp        # Example: Training XOR function
-│   └── inference_house_price.cpp  # Example: House price prediction
-├── CMakeLists.txt           # Build configuration
-└── README.md                # This file
-```
+Top NN.
 
 ## Building the Project
 
@@ -31,23 +8,6 @@ DIY_NeuralNetwork/
 - C++17 or later compiler
 - CMake 3.10 or later
 
-### On Windows (PowerShell)
-
-```powershell
-# Create build directory
-mkdir build
-cd build
-
-# Generate build files
-cmake ..
-
-# Build the project
-cmake --build . --config Release
-
-# Run examples
-.\Release\train_xor.exe
-.\Release\inference_house_price.exe
-```
 
 ### On Linux/macOS
 
@@ -65,6 +25,7 @@ cmake --build . --config Release
 # Run examples
 ./train_xor
 ./inference_house_price
+./scripts/getdata.sh ; ./activity_recognition
 ```
 
 ## Examples
@@ -99,66 +60,35 @@ This example trains a network to predict normalized house prices based on size a
 - Training on multiple features
 - Inference on new data
 - Practical prediction scenario
+### 3. Activity Recognition (`activity_recognition.cpp`)
 
-## Usage Example
+This example trains a network to classify human activities based on sensor data.
 
-```cpp
-#include "NeuralNetwork.hpp"
+**Network Architecture:**
+- Input: 6 nodes (accelerometer x, y, z; gyroscope x, y, z)
+- Hidden 1: 16 nodes with ReLU
+- Hidden 2: 8 nodes with ReLU
+- Output: 4 nodes with Sigmoid (walking, running, sitting, standing)
 
-int main() {
-    // Create network with learning rate 0.1
-    NeuralNetwork nn(0.1);
-    
-    // Add layers: inputSize -> outputSize, activation function
-    nn.addLayer(2, 4, new ReLU());
-    nn.addLayer(4, 1, new Sigmoid());
-    
-    // Define training data and labels
-    std::vector<std::vector<double>> trainingData = {
-        {0.0, 0.0}, {0.0, 1.0}, {1.0, 0.0}, {1.0, 1.0}
-    };
-    
-    std::vector<std::vector<double>> labels = {
-        {0.0}, {1.0}, {1.0}, {0.0}
-    };
-    
-    // Train for 1000 epochs
-    nn.train(trainingData, labels, 1000);
-    
-    // Make predictions
-    std::vector<double> input = {0.5, 0.5};
-    std::vector<double> output = nn.predict(input);
-    
-    return 0;
-}
-```
+**What it demonstrates:**
+- Multi-class classification
+- Handling sensor input data
+- Real-world activity classification
+- Model evaluation on test data
 
-## API Reference
-
-### NeuralNetwork Class
-
-#### Constructor
-```cpp
-NeuralNetwork(double learningRate = 0.01);
-```
-
-#### Methods
-- `addLayer(inputSize, outputSize, activation)` - Add a new layer to the network
-- `train(trainingData, labels, epochs)` - Train the network on data
-- `predict(input)` - Make a prediction on new input
-- `forward(input)` - Forward pass through the network
-- `calculateLoss(output, target)` - Calculate MSE loss
-- `setLearningRate(lr)` - Update the learning rate
 
 ### Activation Functions
 
 #### ReLU
 - Formula: f(x) = max(0, x)
 - Best for: Hidden layers
-
+- Use case: Prevents vanishing gradient problem
+- Cons: Dead ReLU problem (neurons outputting zero)
+- Variant: Leaky ReLU adds small negative slope
 #### Sigmoid
 - Formula: f(x) = 1 / (1 + e^(-x))
 - Best for: Output layers (binary classification)
+- Why: Maps output to (0,1) range, suitable for probability representation
 
 ## Implementation Details
 
@@ -186,20 +116,3 @@ NeuralNetwork(double learningRate = 0.01);
 - [ ] Add model serialization (save/load weights)
 - [ ] Add momentum optimization
 
-## Educational Purpose
-
-This implementation prioritizes clarity and educational value over performance. For production use, consider libraries like:
-- PyTorch (Python)
-- TensorFlow (Python/C++)
-- ONNX Runtime (C++)
-
-## License
-
-Free to use for educational purposes.
-
-## Notes
-
-- Network weights are initialized randomly, so results may vary slightly between runs
-- The examples use normalized data (0-1 range) for better training
-- Learning rate may need adjustment based on your specific problem
-- Increase epochs if training loss is still decreasing at the end
