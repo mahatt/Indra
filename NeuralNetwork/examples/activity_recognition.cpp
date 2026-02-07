@@ -1,5 +1,7 @@
 #include "NeuralNetwork.hpp"
 #include "WeightInitializer.hpp"
+#include "Optimizer.hpp"
+#include "OptimizerConfig.hpp"
 #include "csv_reader.hpp"
 #include <iostream>
 #include <vector>
@@ -8,6 +10,50 @@
 #include <iomanip>
 #include <algorithm>
 #include <random>
+
+// ============================================================================
+// OPTIMIZER SELECTION MACROS
+// ============================================================================
+// Select one of the following optimizers by uncommenting:
+// - OPTIMIZER_SGD: Basic stochastic gradient descent
+// - OPTIMIZER_MOMENTUM: SGD with momentum (faster convergence)
+// - OPTIMIZER_ADAM: Adaptive moment estimation (recommended)
+// - OPTIMIZER_RMSPROP: Root mean square propagation (good for RNNs)
+// ============================================================================
+
+#define OPTIMIZER_ADAM
+// #define OPTIMIZER_MOMENTUM
+// #define OPTIMIZER_SGD
+// #define OPTIMIZER_RMSPROP
+
+// Learning rate configuration
+#define LEARNING_RATE 0.001
+
+// Number of training epochs
+#define NUM_EPOCHS 200
+
+/**
+ * @brief Create optimizer based on macro selection
+ * @return Optimizer type enum
+ */
+OptimizerConfig<double>::Type getOptimizerType() {
+#ifdef OPTIMIZER_SGD
+    return OptimizerConfig<double>::Type::SGD;
+    
+#elif defined(OPTIMIZER_MOMENTUM)
+    return OptimizerConfig<double>::Type::MOMENTUM;
+    
+#elif defined(OPTIMIZER_ADAM)
+    return OptimizerConfig<double>::Type::ADAM;
+    
+#elif defined(OPTIMIZER_RMSPROP)
+    return OptimizerConfig<double>::Type::RMSPROP;
+    
+#else
+    // Default to Adam if no optimizer is specified
+    return OptimizerConfig<double>::Type::ADAM;
+#endif
+}
 
 /**
  * @brief Human Activity Recognition using Mobile Phone IMU Sensors
@@ -173,7 +219,15 @@ int main() {
         
         // Create and train neural network
         std::cout << "Creating neural network..." << std::endl;
-        NeuralNetwork<double> nn(0.01); // learning rate = 0.01
+        NeuralNetwork<double> nn(LEARNING_RATE);
+        
+        // Create optimizer based on macro selection
+        auto optimizerType = getOptimizerType();
+        std::cout << "\nOptimizer Configuration:" << std::endl;
+        std::cout << "  " << OptimizerConfig<double>::getDescription(optimizerType) << std::endl;
+        std::cout << "  Learning rate: " << LEARNING_RATE << std::endl;
+        auto optimizer = OptimizerConfig<double>::create(optimizerType, LEARNING_RATE);
+        std::cout << std::endl;
         
         // Build network: 6 -> 32 -> 16 -> 2
         nn.addLayer(6, 32,
@@ -191,8 +245,8 @@ int main() {
         std::cout << "Network architecture: 6 -> 32 -> 16 -> 2" << std::endl << std::endl;
         
         // Train the network
-        std::cout << "Training for 1000 epochs..." << std::endl;
-        nn.train(trainData, trainLabels, 1000);
+        std::cout << "Training for " << NUM_EPOCHS << " epochs..." << std::endl;
+        nn.train(trainData, trainLabels, NUM_EPOCHS);
         
         // Evaluate on training set
         std::cout << "\n=== Training Complete ===" << std::endl;
